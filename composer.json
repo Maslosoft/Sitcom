@@ -1,18 +1,19 @@
 {
     "name": "maslosoft/sitcom",
-    "version": "2.0.1",
-    "description": "Signals based console application wrapper",
+    "description": "Register Symfony Console commands through Maslosoft Signals",
     "require": {
-        "php": ">=8.2",
-        "symfony/console": ">=2.7",
-        "maslosoft/signals": "*"
+        "php": ">=8.5",
+        "composer-runtime-api": ">=2.2",
+        "maslosoft/cli-shared": ">=2.0.5",
+        "maslosoft/signals": ">=4.0.8",
+        "symfony/console": ">=8.0"
     },
     "require-dev": {
         "roave/security-advisories": "dev-latest"
     },
     "license": [
-        "AGPL",
-        "Commercial"
+        "AGPL-3.0-only",
+        "proprietary"
     ],
     "bin": [
         "sitcom"
@@ -28,5 +29,8 @@
             "Maslosoft\\Sitcom\\": "src"
         }
     },
-    "homepage": "https://maslosoft.com/sitcom/"
+    "homepage": "https://maslosoft.com/sitcom/",
+    "scripts": {
+        "test": "@php tests/bridge.php"
+    }
 }

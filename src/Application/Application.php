@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * This software package is licensed under AGPL, Commercial license.
  *
@@ -36,9 +38,9 @@ LOGO;
 
 	public function __construct()
 	{
-		$sitcom = new Sitcom;
+		$sitcom = new Sitcom();
 		parent::__construct('Sitcom', $sitcom->getVersion());
-		$this->add(new BuildCommand());
+		$this->addCommand(new BuildCommand());
 		$sitcom->addCommands($this);
 	}
 

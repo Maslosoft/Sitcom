@@ -35,67 +35,91 @@ and make them available in common environment.
 
 <!--/header-->
 
-Sitcom allows you to call commands from many sources from one executable.
+## Register a command
 
-**Note:** Currently this will only work for self-contained commands. If command relies on it's application, it will not be provided to it.
+Sitcom connects Symfony Console to Maslosoft Signals. This version requires PHP 8.5+,
+Symfony Console 8.0+ and Composer 2.2+. Run the CLI from your project root.
 
-To add command to sitcom add it via signals, here is example from hedron:
+Add the directories that provide commands to your project's `signals.yml`. Keep any
+existing paths needed by other signals. For example, a project with an autoloaded
+`App\` namespace in `src/` can use the following configuration.
+
+```yaml
+paths:
+   - src
+   - vendor/maslosoft/signals/src
+```
+
+Create `src/HelloCommand.php`. The command implements `AnnotatedInterface` so
+Signals can discover the `@SlotFor` method. Symfony's `AsCommand` attribute
+supplies the command name.
 
 ```php
-// Use statments skipped
-class RenderTemplateCommand extends Symfony\Component\Console\Command\Command
+<?php
+
+namespace App;
+
+use Maslosoft\Addendum\Interfaces\AnnotatedInterface;
+use Maslosoft\Sitcom\Command;
+use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Command\Command as ConsoleCommand;
+use Symfony\Component\Console\Input\InputInterface;
+use Symfony\Component\Console\Output\OutputInterface;
+
+#[AsCommand(name: 'hello', description: 'Greet the user')]
+class HelloCommand extends ConsoleCommand implements AnnotatedInterface
 {
-	protected function configure()
-	{
-		// irrelevant
-	}
-
-	protected function execute(InputInterface $input, OutputInterface $output)
-	{
-		// irrelevant
-	}
-	
 	/**
-	 * @SlotFor(Maslosoft\Sitcom\Command)
-	 * @param Maslosoft\Signals\Command $signal
+	 * @SlotFor(Command)
 	 */
-	public function reactOn(\Maslosoft\Sitcom\Command $signal)
+	public function reactOn(Command $signal): void
 	{
-		$signal->add($this, 'hedron');
+		$signal->add($this, 'app');
 	}
+
+	protected function execute(InputInterface $input, OutputInterface $output): int
+	{
+		$output->writeln('Hello!');
+		return self::SUCCESS;
+	}
+}
 ```
 
-Call `sitcom collect`, this will generate command list.
-
-Now call `sitcom` to list commands, here is the output:
-
+```bash
+vendor/bin/sitcom collect
+vendor/bin/sitcom list
+vendor/bin/sitcom app:hello
 ```
-   _____ _ __
-  / ___/(_) /__________  ____ ___
-  \__ \/ / __/ ___/ __ \/ __ `__ \
- ___/ / / /_/ /__/ /_/ / / / / / /
-/____/_/\__/\___/\____/_/ /_/ /_/
 
-Sitcom version 1.0.0
+`collect` rebuilds all Signals definitions for the configured paths. **Commit
+`generated/signals-definition.php` with the project** after adding, removing
+or changing slots. Subsequent invocations load these definitions without scanning.
+The second argument to `add()` is optional. Omit it to register `hello` directly.
 
-Usage:
- command [options] [arguments]
+## Embed in a console application
 
-Options:
- --help (-h)           Display this help message
- --quiet (-q)          Do not output any message
- --verbose (-v|vv|vvv) Increase the verbosity of messages: 1 for normal output, 2 for more verbose output and 3 for debug
- --version (-V)        Display this application version
- --ansi                Force ANSI output
- --no-ansi             Disable ANSI output
- --no-interaction (-n) Do not ask any interactive question
+To add the discovered commands to an existing Symfony Console application, pass
+the application to Sitcom. Commands run in that application and must be
+instantiable by Signals.
 
-Available commands:
- collect          Build a list of commands
- help             Displays help for a command
- list             Lists commands
-hedron
- hedron:commit    Apply headers to all php classes
- hedron:preview   Show list of files to which headers will be applied
- hedron:show      Show how current template will look like
+```php
+(new \Maslosoft\Sitcom\Sitcom())->addCommands($application);
+```
+
+If commands need application setup, list the bootstrap files in `sitcom.yml`.
+Sitcom loads each file once before emitting the command signal. Paths are relative
+to the project root (`APPLICATION_ROOT` when defined, otherwise the working directory).
+
+```yaml
+require:
+   - _bootstrap.php
+```
+
+## Development
+
+```bash
+composer install
+composer test
+php sitcom collect
+php sitcom list
 ```

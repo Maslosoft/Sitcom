@@ -1,4 +1,4 @@
-# Paths to search for signals
+# Scan the sources that provide commands for this project.
 paths:
-   - vendor
    - src
+   - vendor/maslosoft/signals/src

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * This software package is licensed under AGPL, Commercial license.
  *
@@ -13,35 +15,41 @@
 namespace Maslosoft\Sitcom;
 
 use Maslosoft\Cli\Shared\ConfigReader;
+use Maslosoft\Cli\Shared\Helpers\FileIO;
 use Maslosoft\Signals\Signal;
 use Maslosoft\Sitcom\Helpers\CommandWrapper;
 use Symfony\Component\Console\Application;
+use UnexpectedValueException;
 
+/**
+ * @property-read string $version
+ */
 class Sitcom
 {
+	public const ConfigName = 'sitcom';
 
-	/**
-	 * Config file name
-	 */
-	public const ConfigName = "sitcom";
-
-	/**
-	 * Version number holder
-	 * @var string
-	 */
-	private static ?string $_version = null;
-
-	public function __construct($configName = self::ConfigName)
+	public function __construct(string $configName = self::ConfigName)
 	{
-		$config = new ConfigReader($configName);
-		$cfg = (object) $config->toArray();
-		if (!empty($cfg->require))
+		$config = (new ConfigReader($configName))->toArray();
+		$files = $config['require'] ?? [];
+		if (!is_array($files))
 		{
-			$cwd = getcwd();
-			foreach ($cfg->require as $require)
+			throw new UnexpectedValueException("$configName.yml must specify require as a list of files.");
+		}
+		// A bootstrap may change the working directory for the rest of the application.
+		$root = FileIO::getRootPath();
+		foreach ($files as $file)
+		{
+			if (!is_string($file) || $file === '')
 			{
-				require_once(sprintf('%s/%s', $cwd, $require));
+				throw new UnexpectedValueException("Invalid bootstrap path in $configName.yml.");
 			}
+			$path = $root . $file;
+			if (!is_file($path) || !is_readable($path))
+			{
+				throw new UnexpectedValueException("Cannot read bootstrap file '$path' from $configName.yml.");
+			}
+			require_once $path;
 		}
 	}
 
@@ -62,17 +70,8 @@ class Sitcom
 		$this->{'set' . ucfirst($name)}($value);
 	}
 
-	/**
-	 * Get version number
-	 * @return string
-	 */
 	public function getVersion(): string
 	{
-		if (null === self::$_version)
-		{
-			self::$_version = require __DIR__ . '/version.php';
-		}
-		return self::$_version;
+		return require __DIR__ . '/version.php';
 	}
-
 }

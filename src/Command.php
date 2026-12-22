@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * This software package is licensed under AGPL, Commercial license.
  *
@@ -16,27 +18,16 @@ use Maslosoft\Sitcom\Helpers\CommandWrapper;
 use Symfony\Component\Console\Command\Command as SymfonyCommand;
 
 /**
- * CommandSignal
- *
- * @author Piotr Maselkowski <pmaselkowski at gmail.com>
+ * Emitted for each application that requests commands from Signals.
  */
 class Command
 {
-
-	/**
-	 *
-	 * @var CommandWrapper
-	 */
-	private CommandWrapper $app;
-
-	public function __construct($app)
+	public function __construct(private readonly CommandWrapper $app)
 	{
-		$this->app = $app;
 	}
 
-	public function add(SymfonyCommand $command, $namespace = ''): void
+	public function add(SymfonyCommand $command, string $namespace = ''): void
 	{
 		$this->app->add($command, $namespace);
 	}
-
 }

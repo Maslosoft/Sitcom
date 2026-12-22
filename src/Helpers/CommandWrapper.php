@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * This software package is licensed under AGPL, Commercial license.
  *
@@ -15,32 +17,18 @@ namespace Maslosoft\Sitcom\Helpers;
 use Symfony\Component\Console\Application;
 use Symfony\Component\Console\Command\Command;
 
-/**
- * CommandWrapper
- *
- * @author Piotr Maselkowski <pmaselkowski at gmail.com>
- */
 class CommandWrapper
 {
-
-	/**
-	 * Sitcom instance
-	 * @var Application
-	 */
-	private Application $app;
-
-	public function __construct(Application $app)
+	public function __construct(private readonly Application $app)
 	{
-		$this->app = $app;
 	}
 
-	public function add(Command $command, $namespace = ''): void
+	public function add(Command $command, string $namespace = ''): void
 	{
 		if ($namespace !== '')
 		{
 			$command->setName($namespace . ':' . $command->getName());
 		}
-		$this->app->add($command);
+		$this->app->addCommand($command);
 	}
-
 }

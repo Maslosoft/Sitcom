@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "af2ec2313370b6989555259369a87223",
+    "content-hash": "f6aca4ebe456f07e343fd323b2877e21",
     "packages": [
         {
             "name": "maslosoft/addendum",
@@ -2755,8 +2755,7 @@
     "prefer-stable": false,
     "prefer-lowest": false,
     "platform": {
-        "php": ">=8.5",
-        "composer-runtime-api": ">=2.2"
+        "php": ">=8.5"
     },
     "platform-dev": {},
     "plugin-api-version": "2.11.0"

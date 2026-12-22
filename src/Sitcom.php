@@ -14,7 +14,6 @@ declare(strict_types=1);
 
 namespace Maslosoft\Sitcom;
 
-use Composer\InstalledVersions;
 use Maslosoft\Cli\Shared\ConfigReader;
 use Maslosoft\Cli\Shared\Helpers\FileIO;
 use Maslosoft\Signals\Signal;
@@ -73,6 +72,6 @@ class Sitcom
 
 	public function getVersion(): string
 	{
-		return InstalledVersions::getPrettyVersion('maslosoft/sitcom') ?? 'dev';
+		return require __DIR__ . '/version.php';
 	}
 }

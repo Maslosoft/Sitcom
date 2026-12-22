@@ -37,8 +37,8 @@ and make them available in common environment.
 
 ## Register a command
 
-Sitcom connects Symfony Console to Maslosoft Signals. This version requires PHP 8.5+,
-Symfony Console 8.0+ and Composer 2.2+. Run the CLI from your project root.
+Sitcom connects Symfony Console to Maslosoft Signals. This version requires PHP 8.5+
+and Symfony Console 8.0+. Run the CLI from your project root.
 
 Add the directories that provide commands to your project's `signals.yml`. Keep any
 existing paths needed by other signals. For example, a project with an autoloaded
@@ -116,6 +116,9 @@ require:
 ```
 
 ## Development
+
+The release script updates `src/version.php`. Both `Sitcom::getVersion()` and
+`sitcom --version` use the version returned by this file.
 
 ```bash
 composer install

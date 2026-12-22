@@ -3,7 +3,6 @@
     "description": "Register Symfony Console commands through Maslosoft Signals",
     "require": {
         "php": ">=8.5",
-        "composer-runtime-api": ">=2.2",
         "maslosoft/cli-shared": ">=2.0.5",
         "maslosoft/signals": ">=4.0.8",
         "symfony/console": ">=8.0"

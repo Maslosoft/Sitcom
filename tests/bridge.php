@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use Composer\InstalledVersions;
 use Maslosoft\Cli\Shared\Io;
 use Maslosoft\Signals\Builder\IO\PhpFile;
 use Maslosoft\Sitcom\Application\Application;
@@ -48,7 +47,8 @@ try
 
 	$app = new Application();
 	check($app->has('collect') && !$app->has('signals:build'), 'Unexpected initial commands.');
-	check($app->getVersion() === InstalledVersions::getPrettyVersion('maslosoft/sitcom'), 'Wrong version.');
+	$version = require "$root/src/version.php";
+	check($app->getVersion() === $version, 'The CLI version must match src/version.php.');
 
 	$collect = new CommandTester($app->get('collect'));
 	check($collect->execute([]) === ConsoleCommand::SUCCESS, 'Collection failed.');
